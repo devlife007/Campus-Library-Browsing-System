@@ -15,10 +15,13 @@ public class Member extends Person {
         public boolean hasBorrowed() { return borrowedBookTitle != null; }
         public String getBorrowedBook() { return borrowedBookTitle; }
 
-        public void borrowBook(String bookTitle) {
-            this.borrowedBookTitle = bookTitle;
-            this.daysLeft = 7;
+    public void borrowBook(String bookTitle) {
+        if (borrowedBookTitle != null) {
+            throw new AlreadyBorrowedException("You already borrowed a book!");
         }
+        this.borrowedBookTitle = bookTitle;
+        this.daysLeft = 7;
+    }
 
         public void returnBook(boolean isLate) {
             this.borrowedBookTitle = null;
@@ -28,15 +31,15 @@ public class Member extends Person {
             }
         }
 
-        public void payFine(double amount) {
-            if (amount > 0 && amount <= fine) {
-                fine -= amount;
-                System.out.println("Paid amount" + amount + ". Remaining fine: " + fine +"Rwf");
-            } else {
-                System.out.println("Invalid payment amount.");
-            }
-        }
+            public void payFine(double amount) {
 
+                if (amount <= 0 || amount > fine) {
+                    throw new InvalidPaymentException("Invalid payment amount!");
+                }
+
+                fine -= amount;
+                System.out.println("Payment successful. Remaining fine: " + fine + " Rwf");
+            }
         public void displayInfo() {
             System.out.println("Member: " + getName() + " (" + memberId + ")");
             System.out.println("Fine balance:" + fine + "Rwf");

@@ -27,33 +27,36 @@ public class Main {
                     book2.display();
                     break;
                 case 2:
-                    if (member.hasBorrowed()) {
-                        System.out.println("You already have a book! Return it first to get another!");
-                        break;
-                    }
-                    if (member.getFine() > 0) {
-                        System.out.println("You have unpaid fine. Pay it first.");
-                        break;
-                    }
-                    System.out.print("Which book?): ");
-                    int bookChoice = scanner.nextInt();
-                    scanner.nextLine();
-                    Book selected = null;
-                    if (bookChoice == 1) selected = book1;
-                    else if (bookChoice == 2) selected = book2;
-                    else {
-                        System.out.println("Invalid choice.");
-                        break;
-                    }
-                    if (!selected.isAvailable()) {
-                        System.out.println("Book not available.");
-                        break;
-                    }
-                    selected.setAvailable(false);
-                    member.borrowBook(selected.getTitle());
-                    System.out.println("Borrowed successfully! Return within 7 days.");
-                    break;
+                    try {
+                        System.out.print("Which book? (1 or 2): ");
+                        int bookChoice = scanner.nextInt();
+                        scanner.nextLine();
 
+                        Book selected = null;
+
+                        if (bookChoice == 1) selected = book1;
+                        else if (bookChoice == 2) selected = book2;
+                        else {
+                            System.out.println("Invalid choice.");
+                            break;
+                        }
+                        selected.borrow();
+
+                        member.borrowBook(selected.getTitle());
+
+                        System.out.println("Borrowed successfully!");
+
+                    } catch (AlreadyBorrowedException e) {
+                        System.out.println(e.getMessage());
+
+                    } catch (BookNotAvailableException e) {
+                        System.out.println(e.getMessage());
+
+                    } catch (Exception e) {
+                        System.out.println("Invalid input!");
+                        scanner.nextLine();
+                    }
+                    break;
                 case 3:
                     if (!member.hasBorrowed()) {
                         System.out.println("You haven't borrowed any book.");
@@ -73,11 +76,22 @@ public class Main {
                     member.displayInfo();
                     break;
                 case 5:
-                    System.out.println("Current fine:" + member.getFine()+"Rwf");
-                    System.out.print("Enter amount to pay: ");
-                    double amount = scanner.nextDouble();
-                    scanner.nextLine();
-                    member.payFine(amount);
+                    try {
+                        System.out.println("Current fine: " + member.getFine() + " Rwf");
+
+                        System.out.print("Enter amount to pay: ");
+                        double amount = scanner.nextDouble();
+                        scanner.nextLine();
+
+                        member.payFine(amount);
+
+                    } catch (InvalidPaymentException e) {
+                        System.out.println(e.getMessage());
+
+                    } catch (Exception e) {
+                        System.out.println("Invalid input!");
+                        scanner.nextLine();
+                    }
                     break;
                 case 0:
                     System.out.println("Goodbye!");

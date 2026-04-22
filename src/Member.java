@@ -1,55 +1,60 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Member extends Person {
-        private String memberId;
-        private double fine;
-        private String borrowedBookTitle;
-        private int daysLeft;
-        public Member(String name, String id, String memberId) {
-            super(name, id);
-            this.memberId = memberId;
-            this.fine = 0;
-            this.borrowedBookTitle = null;
-            this.daysLeft = 0;
-        }
-        public String getMemberId() { return memberId; }
-        public double getFine() { return fine; }
-        public boolean hasBorrowed() { return borrowedBookTitle != null; }
-        public String getBorrowedBook() { return borrowedBookTitle; }
 
-    public void borrowBook(String bookTitle) {
-        if (borrowedBookTitle != null) {
-            throw new AlreadyBorrowedException("You already borrowed a book!");
-        }
-        this.borrowedBookTitle = bookTitle;
-        this.daysLeft = 7;
+    private String memberId;
+    private double fine;
+
+    // Using List because one member can borrow MANY books (One-to-Many relationship)
+    private List<Book> borrowedBooks;
+
+    public Member(String name, String id, String memberId) {
+        super(name, id);
+        this.memberId = memberId;
+        this.fine = 0;
+        this.borrowedBooks = new ArrayList<>();
     }
 
-        public void returnBook(boolean isLate) {
-            this.borrowedBookTitle = null;
-            if (isLate) {
-                fine += 5000;
-                System.out.println("Late return! Fine added: 5000 Rwf");
-            }
+    public void borrowBook(Book book) {
+        if (borrowedBooks.contains(book)) {
+            throw new AlreadyBorrowedException("You already borrowed this book!");
         }
 
-            public void payFine(double amount) {
-
-                if (amount <= 0 || amount > fine) {
-                    throw new InvalidPaymentException("Invalid payment amount!");
-                }
-
-                fine -= amount;
-                System.out.println("Payment successful. Remaining fine: " + fine + " Rwf");
-            }
-        public void displayInfo() {
-            System.out.println("Member: " + getName() + " (" + memberId + ")");
-            System.out.println("Fine balance:" + fine + "Rwf");
-            if (hasBorrowed()) {
-                System.out.println("Borrowed: " + borrowedBookTitle + " (Days left: " + daysLeft + ")");
-            } else {
-                System.out.println("No books borrowed.");
-            }
-        }
-
-        public void reduceDaysLeft() { if (daysLeft > 0) daysLeft--; }
-        public boolean isLate() { return daysLeft < 0; }
+        book.borrow();
+        borrowedBooks.add(book);
     }
+
+    public void returnBook(Book book, boolean isLate) {
+        if (!borrowedBooks.contains(book)) {
+            System.out.println("You did not borrow this book.");
+            return;
+        }
+
+        borrowedBooks.remove(book);
+        book.setAvailable(true);
+
+        if (isLate) {
+            fine += 5000;
+            System.out.println("Late return! Fine added: 5000 Rwf");
+        }
+    }
+
+    public void payFine(double amount) {
+        if (amount <= 0 || amount > fine) {
+            throw new InvalidPaymentException("Invalid payment amount!");
+        }
+
+        fine -= amount;
+        System.out.println("Remaining fine: " + fine);
+    }
+
+    public void displayInfo() {
+        System.out.println("Member: " + getName());
+        System.out.println("Borrowed Books:");
+        for (Book b : borrowedBooks) {
+            System.out.println("- " + b.getTitle());
+        }
+        System.out.println("Fine: " + fine);
+    }
+}

@@ -8,8 +8,11 @@ public class Book {
         this.author = author;
         this.available = true;
     }
+
     public String getTitle() { return title; }
+    public String getAuthor() { return author; }   // ADDED for completeness
     public boolean isAvailable() { return available; }
+
     public void setAvailable(boolean available) {
         this.available = available;
     }
@@ -20,6 +23,7 @@ public class Book {
         }
         available = false;
     }
+
     public void display() {
         System.out.println(title + " by " + author + " - " +
                 (available ? "Available" : "Borrowed"));
